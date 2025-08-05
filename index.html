@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anatomia Pélvica Interativa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .anatomy-container {
+            flex: 2;
+            padding: 40px;
+            position: relative;
+            background: #f8f9fa;
+        }
+
+        .pelvis-diagram {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .organ {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .organ:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(4px 4px 8px rgba(0,0,0,0.2));
+        }
+
+        .organ.active {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        .info-panel {
+            flex: 1;
+            background: white;
+            padding: 40px;
+            border-left: 3px solid #3498db;
+        }
+
+        .info-content {
+            display: none;
+        }
+
+        .info-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .info-content h3 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .info-content p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .function-list {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .function-list h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .function-list ul {
+            list-style: none;
+        }
+
+        .function-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+            position: relative;
+            padding-left: 25px;
+        }
+
+        .function-list li:before {
+            content: "▶";
+            color: #3498db;
+            position: absolute;
+            left: 0;
+        }
+
+        .default-info {
+            text-align: center;
+            color: #666;
+            padding: 40px 20px;
+        }
+
+        .default-info h3 {
+            color: #3498db;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .legend {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            font-size: 0.9rem;
+            margin-top: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .legend h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            margin-right: 20px;
+        }
+
+        .legend-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .anatomy-container {
+                padding: 20px;
+            }
+            
+            .info-panel {
+                border-left: none;
+                border-top: 3px solid #3498db;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .legend-grid {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🦴 Anatomia Pélvica Interativa</h1>
+            <p>Clique nos órgãos para descobrir suas funções</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="anatomy-container">
+                <div class="pelvis-diagram">
+                    <svg viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Estrutura óssea da pélvis - desenho anatômico -->
+                        <!-- Ílio direito -->
+                        <path class="organ" id="ilium-right" 
+                              d="M350 120 Q420 110 480 140 Q520 170 530 220 Q535 250 520 280 L480 300 Q450 310 420 300 L380 280 Q360 250 350 220 Q345 180 350 120 Z" 
+                              fill="#34495e" stroke="#2c3e50" stroke-width="2"/>
+                        
+                        <!-- Ílio esquerdo -->
+                        <path class="organ" id="ilium-left" 
+                              d="M250 120 Q180 110 120 140 Q80 170 70 220 Q65 250 80 280 L120 300 Q150 310 180 300 L220 280 Q240 250 250 220 Q255 180 250 120 Z" 
+                              fill="#34495e" stroke="#2c3e50" stroke-width="2"/>
+                        
+                        <!-- Ísquio direito -->
+                        <path class="organ" id="ischium-right" 
+                              d="M420 300 Q440 320 450 350 Q455 380 440 400 Q420 420 400 415 Q380 410 370 390 Q365 370 375 350 Q385 330 400 320 L420 300 Z" 
+                              fill="#34495e" stroke="#2c3e50" stroke-width="2"/>
+                        
+                        <!-- Ísquio esquerdo -->
+                        <path class="organ" id="ischium-left" 
+                              d="M180 300 Q160 320 150 350 Q145 380 160 400 Q180 420 200 415 Q220 410 230 390 Q235 370 225 350 Q215 330 200 320 L180 300 Z" 
+                              fill="#34495e" stroke="#2c3e50" stroke-width="2"/>
+                        
+                        <!-- Púbis direito -->
+                        <path class="organ" id="pubis-right" 
+                              d="M380 280 Q360 300 340 320 Q320 340 310 360 Q305 380 315 390 Q325 400 340 395 Q355 390 365 380 Q375 365 380 350 Q385 335 380 320 L380 280 Z" 
+                              fill="#34495e" stroke="#2c3e50" stroke-width="2"/>
+                        
+                        <!-- Púbis esquerdo -->
+                        <path class="organ" id="pubis-left" 
+                              d="M220 280 Q240 300 260 320 Q280 340 290 360 Q295 380 285 390 Q275 400 260 395 Q245 390 235 380 Q225 365 220 350 Q215 335 220 320 L220 280 Z" 
+                              fill="#34495e" stroke="#2c3e50" stroke-width="2"/>
+                        
+                        <!-- Sacro -->
+                        <path class="organ" id="sacrum" 
+                              d="M270 120 Q280 115 290 115 Q310 115 320 120 Q330 130 325 150 L320 180 Q315 200 310 220 Q305 240 300 260 Q295 240 290 220 Q285 200 280 180 L275 150 Q270 130 270 120 Z" 
+                              fill="#34495e" stroke="#2c3e50" stroke-width="2"/>
+                        
+                        <!-- Acetábulo direito (cavidade do quadril) -->
+                        <circle class="organ" id="acetabulum-right" 
+                               cx="420" cy="320" r="15" 
+                               fill="none" stroke="#2c3e50" stroke-width="3"/>
+                        
+                        <!-- Acetábulo esquerdo -->
+                        <circle class="organ" id="acetabulum-left" 
+                               cx="180" cy="320" r="15" 
+                               fill="none" stroke="#2c3e50" stroke-width="3"/>
+                        
+                        <!-- Forame obturador direito -->
+                        <ellipse class="organ" id="obturator-foramen-right" 
+                                cx="380" cy="360" rx="25" ry="35" 
+                                fill="none" stroke="#2c3e50" stroke-width="2"/>
+                        
+                        <!-- Forame obturador esquerdo -->
+                        <ellipse class="organ" id="obturator-foramen-left" 
+                                cx="220" cy="360" rx="25" ry="35" 
+                                fill="none" stroke="#2c3e50" stroke-width="2"/>
+                        
+                        <!-- Bexiga - desenho anatômico detalhado -->
+                        <path class="organ" id="bladder" 
+                              d="M220 200 Q240 180 280 175 Q320 175 360 180 Q380 200 385 230 Q380 260 360 275 Q340 285 320 290 L280 290 Q260 285 240 275 Q220 260 215 230 Q220 200 220 200 Z" 
+                              fill="#f39c12" stroke="#e67e22" stroke-width="2"/>
+                        <!-- Detalhes da bexiga -->
+                        <path d="M240 210 Q260 200 280 205 Q300 200 320 205 Q340 200 360 210" 
+                              stroke="#e67e22" stroke-width="1" fill="none"/>
+                        <path d="M230 240 Q250 235 270 240 Q290 235 310 240 Q330 235 350 240" 
+                              stroke="#e67e22" stroke-width="1" fill="none"/>
+
+                        <!-- Útero - desenho anatômico detalhado -->
+                        <path class="organ" id="uterus" 
+                              d="M270 300 Q280 295 290 295 Q310 295 320 300 Q330 310 325 325 L320 340 Q315 355 310 370 Q305 385 300 400 Q295 385 290 370 Q285 355 280 340 L275 325 Q270 310 270 300 Z" 
+                              fill="#e74c3c" stroke="#c0392b" stroke-width="2"/>
+                        <!-- Detalhes do útero -->
+                        <circle cx="285" cy="315" r="3" fill="#c0392b"/>
+                        <circle cx="305" cy="315" r="3" fill="#c0392b"/>
+                        
+                        <!-- Trompas de Falópio -->
+                        <path class="organ" id="fallopian-tubes" 
+                              d="M270 300 Q250 290 230 295 Q210 300 200 315 Q205 325 220 330 Q240 325 260 320 M320 300 Q340 290 360 295 Q380 300 390 315 Q385 325 370 330 Q350 325 330 320" 
+                              fill="#e74c3c" stroke="#c0392b" stroke-width="2"/>
+                        
+                        <!-- Ovários -->
+                        <ellipse class="organ" id="ovaries" 
+                                cx="200" cy="320" rx="12" ry="8" 
+                                fill="#e74c3c" stroke="#c0392b" stroke-width="2"/>
+                        <ellipse class="organ" id="ovaries" 
+                                cx="390" cy="320" rx="12" ry="8" 
+                                fill="#e74c3c" stroke="#c0392b" stroke-width="2"/>
+                        
+                        <!-- Reto - desenho anatômico detalhado -->
+                        <path class="organ" id="rectum" 
+                              d="M280 360 Q285 355 295 355 Q305 355 310 360 Q315 370 312 385 Q310 400 305 415 Q300 430 295 445 Q290 430 285 415 Q280 400 278 385 Q275 370 280 360 Z" 
+                              fill="#27ae60" stroke="#229954" stroke-width="2"/>
+                        <!-- Detalhes do reto -->
+                        <path d="M285 370 Q290 365 295 370 Q300 365 305 370" 
+                              stroke="#229954" stroke-width="1" fill="none"/>
+                        <path d="M285 390 Q290 385 295 390 Q300 385 305 390" 
+                              stroke="#229954" stroke-width="1" fill="none"/>
+                        <path d="M285 410 Q290 405 295 410 Q300 405 305 410" 
+                              stroke="#229954" stroke-width="1" fill="none"/>
+                        
+                        <!-- Uretra - desenho anatômico detalhado -->
+                        <path class="organ" id="urethra" 
+                              d="M295 275 Q297 280 298 290 Q299 300 300 310 Q301 300 302 290 Q303 280 305 275 Q303 270 300 268 Q297 270 295 275 Z" 
+                              fill="#f39c12" stroke="#e67e22" stroke-width="2"/>
+                        
+                        <!-- Assoalho Pélvico - desenho anatômico detalhado -->
+                        <path class="organ" id="pelvic-floor" 
+                              d="M150 420 Q180 415 220 418 Q260 420 300 422 Q340 420 380 418 Q420 415 450 420 Q445 435 420 440 Q380 445 340 443 Q300 445 260 443 Q220 445 180 440 Q155 435 150 420 Z" 
+                              fill="#9b59b6" stroke="#8e44ad" stroke-width="2" opacity="0.8"/>
+                        
+                        <!-- Músculos do Assoalho Pélvico - desenho anatômico detalhado -->
+                        <g class="organ" id="pelvic-muscles">
+                            <!-- Músculo elevador do ânus -->
+                            <path d="M180 430 Q220 425 260 428 Q300 430 340 428 Q380 425 420 430" 
+                                  stroke="#9b59b6" stroke-width="3" stroke-linecap="round" fill="none"/>
+                            <!-- Músculo bulboesponjoso -->
+                            <path d="M280 440 Q290 435 300 440 Q310 435 320 440" 
+                                  stroke="#9b59b6" stroke-width="2" stroke-linecap="round" fill="none"/>
+                            <!-- Músculo isquiocavernoso -->
+                            <path d="M200 445 Q230 442 260 445 M340 445 Q370 442 400 445" 
+                                  stroke="#9b59b6" stroke-width="2" stroke-linecap="round" fill="none"/>
+                            <!-- Fibras musculares -->
+                            <circle cx="200" cy="435" r="2" fill="#9b59b6"/>
+                            <circle cx="240" cy="432" r="2" fill="#9b59b6"/>
+                            <circle cx="300" cy="435" r="2" fill="#9b59b6"/>
+                            <circle cx="360" cy="432" r="2" fill="#9b59b6"/>
+                            <circle cx="400" cy="435" r="2" fill="#9b59b6"/>
+                        </g>
+                        
+                        <!-- Cóccix -->
+                        <path class="organ" id="coccyx" 
+                              d="M290 150 L310 150 L305 180 Z" 
+                              fill="#34495e" stroke="#2c3e50" stroke-width="2"/>
+                        
+                        <!-- Sínfise púbica -->
+                        <rect class="organ" id="pubic-symphysis" 
+                              x="290" y="400" width="20" height="15" 
+                              fill="#34495e" stroke="#2c3e50" stroke-width="2" rx="3"/>
+                    </svg>
+                </div>
+                
+                <div class="legend">
+                    <h4>Legenda:</h4>
+                    <div class="legend-grid">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #f39c12;"></div>
+                            <span>Sistema Urinário</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #27ae60;"></div>
+                            <span>Sistema Digestivo</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #e74c3c;"></div>
+                            <span>Sistema Reprodutor</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #9b59b6;"></div>
+                            <span>Assoalho Pélvico</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #34495e;"></div>
+                            <span>Estruturas Ósseas</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-panel">
+                <div class="default-info">
+                    <h3>🔍 Explore a Anatomia Pélvica</h3>
+                    <p>Clique em qualquer órgão ou estrutura no diagrama para aprender sobre sua função e importância no corpo humano.</p>
+                    <p>Use o mouse para interagir com cada elemento e descobrir informações detalhadas.</p>
+                </div>
+                
+                <div class="info-content" id="info-ilium-right">
+                    <h3>🦴 Ílio Direito</h3>
+                    <p>O ílio é a parte superior e maior do osso do quadril, formando a "asa" da pelve. É a estrutura óssea mais proeminente da região pélvica.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Suporte do peso corporal</li>
+                            <li>Inserção de músculos abdominais</li>
+                            <li>Proteção dos órgãos internos</li>
+                            <li>Formação da articulação sacroilíaca</li>
+                            <li>Ponto de referência anatômica</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-ilium-left">
+                    <h3>🦴 Ílio Esquerdo</h3>
+                    <p>O ílio é a parte superior e maior do osso do quadril, formando a "asa" da pelve. É a estrutura óssea mais proeminente da região pélvica.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Suporte do peso corporal</li>
+                            <li>Inserção de músculos abdominais</li>
+                            <li>Proteção dos órgãos internos</li>
+                            <li>Formação da articulação sacroilíaca</li>
+                            <li>Ponto de referência anatômica</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-ischium-right">
+                    <h3>🦴 Ísquio Direito</h3>
+                    <p>O ísquio é a parte posterior e inferior do osso do quadril, sobre a qual nos sentamos. É uma estrutura robusta que suporta o peso quando sentados.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Suporte ao sentar</li>
+                            <li>Inserção de músculos posteriores da coxa</li>
+                            <li>Formação do acetábulo</li>
+                            <li>Estabilidade pélvica</li>
+                            <li>Resistência a forças de compressão</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-ischium-left">
+                    <h3>🦴 Ísquio Esquerdo</h3>
+                    <p>O ísquio é a parte posterior e inferior do osso do quadril, sobre a qual nos sentamos. É uma estrutura robusta que suporta o peso quando sentados.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Suporte ao sentar</li>
+                            <li>Inserção de músculos posteriores da coxa</li>
+                            <li>Formação do acetábulo</li>
+                            <li>Estabilidade pélvica</li>
+                            <li>Resistência a forças de compressão</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-pubis-right">
+                    <h3>🦴 Púbis Direito</h3>
+                    <p>O púbis é a parte anterior do osso do quadril, localizada na frente da pelve. Une-se ao púbis do lado oposto através da sínfise púbica.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Formação da parede anterior da pelve</li>
+                            <li>Inserção de músculos abdominais</li>
+                            <li>Proteção dos órgãos urogenitais</li>
+                            <li>Formação do acetábulo</li>
+                            <li>Estabilidade da cintura pélvica</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-pubis-left">
+                    <h3>🦴 Púbis Esquerdo</h3>
+                    <p>O púbis é a parte anterior do osso do quadril, localizada na frente da pelve. Une-se ao púbis do lado oposto através da sínfise púbica.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Formação da parede anterior da pelve</li>
+                            <li>Inserção de músculos abdominais</li>
+                            <li>Proteção dos órgãos urogenitais</li>
+                            <li>Formação do acetábulo</li>
+                            <li>Estabilidade da cintura pélvica</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-sacrum">
+                    <h3>🦴 Sacro</h3>
+                    <p>O sacro é um osso triangular formado pela fusão de cinco vértebras sacrais, localizado na base da coluna vertebral entre os ossos do quadril.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Conexão entre coluna e pelve</li>
+                            <li>Transmissão de forças da coluna</li>
+                            <li>Formação da parede posterior da pelve</li>
+                            <li>Proteção de nervos sacrais</li>
+                            <li>Estabilidade da articulação sacroilíaca</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-acetabulum-right">
+                    <h3>🦴 Acetábulo Direito</h3>
+                    <p>O acetábulo é a cavidade articular do quadril onde se encaixa a cabeça do fêmur, formando a articulação coxofemoral.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Articulação com o fêmur</li>
+                            <li>Suporte de peso corporal</li>
+                            <li>Permitir movimentos do quadril</li>
+                            <li>Distribuição de forças</li>
+                            <li>Estabilidade da marcha</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-acetabulum-left">
+                    <h3>🦴 Acetábulo Esquerdo</h3>
+                    <p>O acetábulo é a cavidade articular do quadril onde se encaixa a cabeça do fêmur, formando a articulação coxofemoral.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Articulação com o fêmur</li>
+                            <li>Suporte de peso corporal</li>
+                            <li>Permitir movimentos do quadril</li>
+                            <li>Distribuição de forças</li>
+                            <li>Estabilidade da marcha</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-obturator-foramen-right">
+                    <h3>🦴 Forame Obturador Direito</h3>
+                    <p>O forame obturador é uma grande abertura no osso do quadril, fechada por uma membrana que permite a passagem de vasos e nervos.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Redução do peso do osso</li>
+                            <li>Passagem de vasos sanguíneos</li>
+                            <li>Passagem de nervos</li>
+                            <li>Inserção de músculos obturadores</li>
+                            <li>Manutenção da resistência óssea</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-obturator-foramen-left">
+                    <h3>🦴 Forame Obturador Esquerdo</h3>
+                    <p>O forame obturador é uma grande abertura no osso do quadril, fechada por uma membrana que permite a passagem de vasos e nervos.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Redução do peso do osso</li>
+                            <li>Passagem de vasos sanguíneos</li>
+                            <li>Passagem de nervos</li>
+                            <li>Inserção de músculos obturadores</li>
+                            <li>Manutenção da resistência óssea</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-bladder">
+                    <h3>💧 Bexiga</h3>
+                    <p>A bexiga é um órgão muscular oco que armazena a urina produzida pelos rins antes de ser eliminada do corpo.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Armazenamento temporário da urina</li>
+                            <li>Controle da micção</li>
+                            <li>Expansão conforme se enche</li>
+                            <li>Contração para eliminar urina</li>
+                            <li>Manutenção do equilíbrio hídrico</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-uterus">
+                    <h3>🌸 Útero</h3>
+                    <p>O útero é um órgão muscular oco do sistema reprodutor feminino, responsável por abrigar e nutrir o feto durante a gravidez.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Implantação do embrião</li>
+                            <li>Desenvolvimento fetal</li>
+                            <li>Menstruação</li>
+                            <li>Contrações durante o parto</li>
+                            <li>Produção hormonal</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="info-content" id="info-fallopian-tubes">
+                    <h3>🌺 Trompas de Falópio</h3>
+                    <p>As trompas de Falópio são tubos que conectam os ovários ao útero, sendo o local onde normalmente ocorre a fertilização.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Transporte do óvulo</li>
+                            <li>Local da fertilização</li>
+                            <li>Transporte do embrião</li>
+                            <li>Produção de secreções nutritivas</li>
+                            <li>Movimentos ciliares</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="info-content" id="info-ovaries">
+                    <h3>🥚 Ovários</h3>
+                    <p>Os ovários são as gônadas femininas, responsáveis pela produção de óvulos e hormônios sexuais femininos.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Produção de óvulos</li>
+                            <li>Síntese de estrogênio</li>
+                            <li>Síntese de progesterona</li>
+                            <li>Regulação do ciclo menstrual</li>
+                            <li>Desenvolvimento de características sexuais</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-rectum">
+                    <h3>🟢 Reto</h3>
+                    <p>O reto é a parte final do intestino grosso, responsável pelo armazenamento temporário das fezes antes da eliminação.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Armazenamento de fezes</li>
+                            <li>Controle da defecação</li>
+                            <li>Absorção de água</li>
+                            <li>Sensação de plenitude</li>
+                            <li>Eliminação de resíduos</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-urethra">
+                    <h3>💦 Uretra</h3>
+                    <p>A uretra é um tubo que transporta a urina da bexiga para o exterior do corpo durante a micção.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Transporte da urina</li>
+                            <li>Controle do fluxo urinário</li>
+                            <li>Prevenção de refluxo</li>
+                            <li>Proteção contra infecções</li>
+                            <li>Eliminação de toxinas</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-pelvic-floor">
+                    <h3>💪 Assoalho Pélvico</h3>
+                    <p>O assoalho pélvico é um conjunto de músculos e ligamentos que sustentam os órgãos pélvicos e controlam várias funções corporais.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Suporte dos órgãos pélvicos</li>
+                            <li>Controle da continência</li>
+                            <li>Função sexual</li>
+                            <li>Estabilidade do core</li>
+                            <li>Assistência no parto</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-pelvic-muscles">
+                    <h3>🏋️ Músculos do Assoalho Pélvico</h3>
+                    <p>Os músculos do assoalho pélvico formam uma rede de suporte que pode ser fortalecida através de exercícios específicos.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Contração voluntária</li>
+                            <li>Suporte postural</li>
+                            <li>Controle esfincteriano</li>
+                            <li>Função respiratória</li>
+                            <li>Estabilização pélvica</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-coccyx">
+                    <h3>🦴 Cóccix</h3>
+                    <p>O cóccix é a estrutura óssea localizada na base da coluna vertebral, formada pela fusão de vértebras rudimentares.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>Ponto de inserção muscular</li>
+                            <li>Suporte ao sentar</li>
+                            <li>Estabilização pélvica</li>
+                            <li>Proteção de nervos</li>
+                            <li>Flexibilidade durante o parto</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-content" id="info-pubic-symphysis">
+                    <h3>🔗 Sínfise Púbica</h3>
+                    <p>A sínfise púbica é uma articulação cartilaginosa que une os ossos púbicos na parte frontal da pelve.</p>
+                    <div class="function-list">
+                        <h4>Principais Funções:</h4>
+                        <ul>
+                            <li>União dos ossos púbicos</li>
+                            <li>Absorção de impactos</li>
+                            <li>Flexibilidade durante o parto</li>
+                            <li>Estabilidade pélvica</li>
+                            <li>Distribuição de forças</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos interativos
+        const organs = document.querySelectorAll('.organ');
+        const infoContents = document.querySelectorAll('.info-content');
+        const defaultInfo = document.querySelector('.default-info');
+
+        // Função para mostrar informações
+        function showInfo(organId) {
+            // Esconder todas as informações
+            infoContents.forEach(content => {
+                content.classList.remove('active');
+            });
+            defaultInfo.style.display = 'none';
+
+            // Remover classe active de todos os órgãos
+            organs.forEach(organ => {
+                organ.classList.remove('active');
+            });
+
+            // Mostrar informação específica
+            const targetInfo = document.getElementById(`info-${organId}`);
+            const targetOrgan = document.getElementById(organId);
+            
+            if (targetInfo && targetOrgan) {
+                targetInfo.classList.add('active');
+                targetOrgan.classList.add('active');
+            }
+        }
+
+        // Função para resetar visualização
+        function resetView() {
+            infoContents.forEach(content => {
+                content.classList.remove('active');
+            });
+            organs.forEach(organ => {
+                organ.classList.remove('active');
+            });
+            defaultInfo.style.display = 'block';
+        }
+
+        // Adicionar event listeners
+        organs.forEach(organ => {
+            organ.addEventListener('click', (e) => {
+                e.preventDefault();
+                const organId = organ.id;
+                showInfo(organId);
+            });
+
+            // Efeito hover adicional
+            organ.addEventListener('mouseenter', () => {
+                if (!organ.classList.contains('active')) {
+                    organ.style.opacity = '0.8';
+                }
+            });
+
+            organ.addEventListener('mouseleave', () => {
+                if (!organ.classList.contains('active')) {
+                    organ.style.opacity = '1';
+                }
+            });
+        });
+
+        // Clique fora para resetar
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.organ') && !e.target.closest('.info-panel')) {
+                resetView();
+            }
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            resetView();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96a7975bf1231af0',t:'MTc1NDQxMDUwNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
